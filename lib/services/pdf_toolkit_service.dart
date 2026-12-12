@@ -427,7 +427,7 @@ class PdfToolkitService {
       final doc = PdfDocument(inputBytes: bytes, password: password);
       doc.security.userPassword = '';
       doc.security.ownerPassword = '';
-      doc.security.permissions = PdfPermissionsFlags.defaultFlags;
+      doc.security.permissions.clear();
       final out = doc.saveSync();
       doc.dispose();
       return Uint8List.fromList(out);

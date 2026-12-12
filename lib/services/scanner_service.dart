@@ -29,7 +29,7 @@ class ScannerService {
     final scanner = DocumentScanner(options: options);
     try {
       final result = await scanner.scanDocument();
-      final images = result.images;
+      final images = result.images ?? const <String>[];
       if (images.isEmpty) return [];
 
       final pages = <ScanPageModel>[];

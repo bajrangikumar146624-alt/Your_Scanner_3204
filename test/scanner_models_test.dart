@@ -30,7 +30,7 @@ void main() {
   });
 
   test('NormalizedPoint clamps out-of-bounds drags into [0, 1]', () {
-    const pt = NormalizedPoint(-0.2, 1.4).clamp();
+    final pt = const NormalizedPoint(-0.2, 1.4).clamp();
     expect(pt.dx, 0.0);
     expect(pt.dy, 1.0);
   });

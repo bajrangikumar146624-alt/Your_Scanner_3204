@@ -64,7 +64,7 @@ class OcrService {
     if (scriptMode == OcrScriptMode.devanagari) {
       return _runSingleScript(
         inputImage,
-        TextRecognitionScript.devanagari,
+        TextRecognitionScript.devanagiri,
         imgW,
         imgH,
       );
@@ -80,7 +80,7 @@ class OcrService {
     );
     final devaRes = await _runSingleScript(
       inputImage,
-      TextRecognitionScript.devanagari,
+      TextRecognitionScript.devanagiri,
       imgW,
       imgH,
     );
