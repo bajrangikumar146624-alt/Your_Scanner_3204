@@ -27,6 +27,9 @@ jobs:
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
           gradle.settingsEvaluated { settings ->
+              if (settings.pluginManagement.repositories.size() == 0) {
+                  settings.pluginManagement.repositories.gradlePluginPortal()
+              }
               def pmMirror = settings.pluginManagement.repositories.maven {
                   url = "https://maven-central.storage-download.googleapis.com/maven2/"
               }
