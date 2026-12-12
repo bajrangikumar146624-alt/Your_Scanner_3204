@@ -1,0 +1,8 @@
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.mlkit.** { *; }
+-keep class androidx.camera.** { *; }
+-keep class com.yourscanner.app.** { *; }
+-keep class io.flutter.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn javax.annotation.**
+-dontwarn java.lang.invoke.**
