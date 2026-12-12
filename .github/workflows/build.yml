@@ -52,16 +52,18 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Ensure Android Gradle Wrapper Jar
+      - name: Sync Gradle Wrapper and Plugin Versions with Runner Flutter
         run: |
-          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
-            flutter create --org com.yourscanner --project-name your_scanner --platforms=android /tmp/flutter_skel
-            mkdir -p android/gradle/wrapper
-            cp /tmp/flutter_skel/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
-            cp /tmp/flutter_skel/android/gradlew android/gradlew
-            cp /tmp/flutter_skel/android/gradlew.bat android/gradlew.bat
-          fi
+          flutter create --org com.yourscanner --project-name your_scanner --platforms=android /tmp/flutter_skel
+          mkdir -p android/gradle/wrapper
+          cp /tmp/flutter_skel/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+          cp /tmp/flutter_skel/android/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
+          cp /tmp/flutter_skel/android/gradlew android/gradlew
+          cp /tmp/flutter_skel/android/gradlew.bat android/gradlew.bat
+          cp /tmp/flutter_skel/android/settings.gradle.kts android/settings.gradle.kts
           chmod +x android/gradlew
+          echo "=== Skel settings.gradle.kts ==="
+          cat /tmp/flutter_skel/android/settings.gradle.kts
 
       - name: Install Flutter dependencies
         run: flutter pub get
