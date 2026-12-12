@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.yourscanner.app"
-    compileSdk = 35
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
