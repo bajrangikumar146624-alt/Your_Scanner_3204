@@ -66,12 +66,39 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openCameraScanner() async {
-    final ok = await PermissionPrimerSheet.ensureCameraPermission(context);
-    if (!ok || !mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const CameraScanScreen()),
-    );
-    _loadDocuments();
+    setState(() => _busyImporting = true);
+    try {
+      final defaultFilter = PreferencesService.instance.current.defaultFilter;
+      final pages = await ScannerService.instance.scanWithMlKit(
+        pageLimit: 25,
+        allowGalleryImport: true,
+        defaultFilter: defaultFilter,
+      );
+      if (!mounted) return;
+      setState(() => _busyImporting = false);
+      if (pages.isEmpty) return;
+
+      final title = 'Scan_${DateFormat('ddMMMyyyy').format(DateTime.now())}';
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PostScanEditorScreen(
+            initialPages: pages,
+            initialTitle: title,
+          ),
+        ),
+      );
+      _loadDocuments();
+    } catch (_) {
+      if (mounted) setState(() => _busyImporting = false);
+      // Graceful fallback to built-in camera only if Google ML Kit Scanner is unavailable
+      if (!mounted) return;
+      final ok = await PermissionPrimerSheet.ensureCameraPermission(context);
+      if (!ok || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CameraScanScreen()),
+      );
+      _loadDocuments();
+    }
   }
 
   Future<void> _importFromGallery() async {

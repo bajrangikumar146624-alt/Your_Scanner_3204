@@ -127,30 +127,25 @@ class _PostScanEditorScreenState extends State<PostScanEditorScreen> {
     await _reprocessCurrentPage();
   }
 
-  Future<void> _addPage() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt_rounded),
-              title: const Text('Scan Another Page'),
-              onTap: () => Navigator.pop(ctx, 'camera'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Import from Gallery'),
-              onTap: () => Navigator.pop(ctx, 'gallery'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (choice == null || !mounted) return;
-
-    if (choice == 'camera') {
+  Future<void> _addPageViaMlKit() async {
+    setState(() => _isProcessing = true);
+    try {
+      final filter = PreferencesService.instance.current.defaultFilter;
+      final added = await ScannerService.instance.scanWithMlKit(
+        pageLimit: 25,
+        allowGalleryImport: true,
+        defaultFilter: filter,
+      );
+      if (!mounted) return;
+      if (added.isNotEmpty) {
+        setState(() {
+          _pages.addAll(added);
+          _currentIndex = _pages.length - 1;
+        });
+        _pageController.jumpToPage(_currentIndex);
+      }
+    } catch (_) {
+      if (!mounted) return;
       final added = await Navigator.of(context).push<List<ScanPageModel>>(
         MaterialPageRoute(
           builder: (_) => const CameraScanScreen(appendToExisting: true),
@@ -163,28 +158,32 @@ class _PostScanEditorScreenState extends State<PostScanEditorScreen> {
         });
         _pageController.jumpToPage(_currentIndex);
       }
-    } else {
-      final picker = ImagePicker();
-      final files = await picker.pickMultiImage(imageQuality: 95);
-      if (files.isEmpty || !mounted) return;
-      setState(() => _isProcessing = true);
-      try {
-        final filter = PreferencesService.instance.current.defaultFilter;
-        for (final f in files) {
-          final p = await ScannerService.instance.ingestCapturedImage(
-            sourcePath: f.path,
-            filter: filter,
-            autoDetectCorners: true,
-          );
-          _pages.add(p);
-        }
-        if (mounted) {
-          setState(() => _currentIndex = _pages.length - 1);
-          _pageController.jumpToPage(_currentIndex);
-        }
-      } finally {
-        if (mounted) setState(() => _isProcessing = false);
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _addPagesFromGallery() async {
+    final picker = ImagePicker();
+    final files = await picker.pickMultiImage(imageQuality: 95);
+    if (files.isEmpty || !mounted) return;
+    setState(() => _isProcessing = true);
+    try {
+      final filter = PreferencesService.instance.current.defaultFilter;
+      for (final f in files) {
+        final p = await ScannerService.instance.ingestCapturedImage(
+          sourcePath: f.path,
+          filter: filter,
+          autoDetectCorners: true,
+        );
+        _pages.add(p);
       }
+      if (mounted) {
+        setState(() => _currentIndex = _pages.length - 1);
+        _pageController.jumpToPage(_currentIndex);
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
@@ -578,6 +577,13 @@ class _PostScanEditorScreenState extends State<PostScanEditorScreen> {
                       selected: _currentPage.signature != null,
                       onTap: _openSignatureTool,
                     ),
+                    const SizedBox(width: 8),
+                    _MiniModeChip(
+                      icon: Icons.photo_library_outlined,
+                      label: '+ Gallery',
+                      selected: false,
+                      onTap: _addPagesFromGallery,
+                    ),
                   ],
                 ),
               ),
@@ -810,11 +816,18 @@ class _PostScanEditorScreenState extends State<PostScanEditorScreen> {
               ),
               child: Row(
                 children: [
-                  TextButton.icon(
-                    onPressed: _isProcessing ? null : _addPage,
-                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 19),
+                  OutlinedButton.icon(
+                    onPressed: _isProcessing ? null : _addPageViaMlKit,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_a_photo_rounded, size: 18),
                     label: const Text('Add Page'),
                   ),
+                  const SizedBox(width: 6),
                   TextButton.icon(
                     onPressed: _isProcessing ? null : _rotateCurrentPage,
                     icon: const Icon(Icons.rotate_right_rounded, size: 19),

@@ -85,10 +85,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    pinController.dispose();
+    Future<void>.delayed(const Duration(milliseconds: 300), pinController.dispose);
 
     if (pin != null && pin.length >= 4) {
       await PreferencesService.instance.setAppLock(true, pin: pin);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('App Lock PIN enabled.')),
+        );
+      }
     } else if (pin != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('PIN must be at least 4 digits.')),

@@ -40,19 +40,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     final settings = PreferencesService.instance.current;
     final Widget destination = settings.appLockEnabled
-        ? AppLockScreen(
-            onUnlocked: () {
-              if (!mounted) return;
-              Navigator.of(context).pushReplacement(
-                PageRouteBuilder(
-                  pageBuilder: (_, __, ___) => const HomeScreen(),
-                  transitionsBuilder: (_, anim, __, child) =>
-                      FadeTransition(opacity: anim, child: child),
-                  transitionDuration: const Duration(milliseconds: 280),
-                ),
-              );
-            },
-          )
+        ? const AppLockScreen()
         : const HomeScreen();
 
     Navigator.of(context).pushReplacement(
