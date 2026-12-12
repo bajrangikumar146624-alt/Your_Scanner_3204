@@ -22,6 +22,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Configure Gradle Maven Central Mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      google()
+                  }
+              }
+              repositories {
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  google()
+              }
+          }
+          EOF
+
       - name: Set up Flutter (Stable)
         uses: subosito/flutter-action@v2
         with:
